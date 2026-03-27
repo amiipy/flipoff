@@ -1,6 +1,7 @@
 /* Board Container */
 .board {
   --tile-size: clamp(36px, 4.2vw, 62px);
+  --tile-height: calc(var(--tile-size) * 1.2);
   --tile-gap: clamp(3px, 0.3vw, 5px);
 
   position: relative;
@@ -17,7 +18,7 @@
 .tile-grid {
   display: grid;
   grid-template-columns: repeat(var(--grid-cols, 22), var(--tile-size));
-  grid-template-rows: repeat(var(--grid-rows, 5), var(--tile-size));
+  grid-template-rows: repeat(var(--grid-rows, 5), var(--tile-height));
   gap: var(--tile-gap);
   justify-content: center;
 }
@@ -83,7 +84,7 @@
   font-size: 12px;
   color: rgba(255, 255, 255, 0.7);
   z-index: 10;
-  min-width: 180px;
+  min-width: 196px;
 }
 
 .shortcuts-overlay.visible {
@@ -93,6 +94,8 @@
 .shortcuts-overlay div {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 16px;
   padding: 4px 0;
 }
 
@@ -102,7 +105,11 @@
   border-radius: 3px;
   font-family: inherit;
   font-size: 11px;
-  margin-left: 16px;
+}
+
+.shortcut-sound-mode {
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 700;
 }
 
 /* Scroll indicator at bottom of board */

@@ -1,108 +1,313 @@
 /* Tile Wrapper */
 .tile {
   width: var(--tile-size);
-  height: var(--tile-size);
-  perspective: 400px;
-  background: #111;
+  height: var(--tile-height);
+  perspective: 780px;
+  transform-style: preserve-3d;
+  background: #101010;
   border-radius: 3px;
+  position: relative;
+  overflow: hidden;
+  contain: paint;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.025),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.24);
 }
 
-/* Inner Container (transform target) */
-.tile-inner {
-  width: 100%;
-  height: 100%;
-  position: relative;
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.02));
+}
+
+/* Static and moving halves */
+.tile-half {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  height: calc(50% - 1px);
+  overflow: hidden;
+  background: linear-gradient(90deg, #222222, #1F1F1F 50%, #222222);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+
+.tile-half-top {
+  top: 1px;
+  border-radius: 2px 2px 0 0;
+}
+
+.tile-half-bottom {
+  bottom: 1px;
+  border-radius: 0 0 2px 2px;
+}
+
+.tile-static-top {
+  z-index: 1;
+}
+
+.tile-static-bottom {
+  z-index: 1;
+  background: linear-gradient(90deg, #202020, #1D1D1D 50%, #202020);
+}
+
+.tile-flap {
+  z-index: 3;
+  backface-visibility: hidden;
   transform-style: preserve-3d;
 }
 
-/* Tile Faces */
-.tile-front,
-.tile-back {
-  position: absolute;
-  inset: 1px;
-  backface-visibility: hidden;
-  background: #222;
-  border-radius: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow:
-    inset 0 1px 3px rgba(0, 0, 0, 0.5),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.02);
-  overflow: hidden;
+.tile-flap-top {
+  transform-origin: center bottom;
+  transform: rotateX(0deg) rotateZ(var(--tile-tilt, 0deg)) translateZ(1px);
 }
 
-.tile-front span,
-.tile-back span {
-  font-size: calc(var(--tile-size) * 0.52);
-  font-weight: 700;
-  color: #FFFFFF;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  line-height: 1;
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+.tile-flap-bottom {
+  transform-origin: center top;
+  transform: rotateX(90deg) rotateZ(var(--tile-tilt, 0deg)) translateZ(1px);
+  background: linear-gradient(90deg, #242424, #202020 50%, #242424);
 }
 
-.tile-back {
-  transform: rotateX(180deg);
-}
-
-/* Horizontal Split Line — subtle mechanical seam */
-.tile-front::after,
-.tile-back::after {
-  content: '';
+.tile-half span {
   position: absolute;
   left: 0;
   right: 0;
+  width: 100%;
+  height: var(--tile-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: min(calc(var(--tile-height) * 0.64), calc(var(--tile-size) * 0.9));
+  font-weight: 700;
+  color: #FFFFFF;
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+  line-height: 0.92;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.5),
+    0 2px 2px rgba(0, 0, 0, 0.24);
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.tile-half-top span {
+  top: 0;
+}
+
+.tile-half-bottom span {
+  top: calc(var(--tile-height) * -0.5);
+}
+
+/* Horizontal Split Line - subtle mechanical seam */
+.tile::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
   top: 50%;
+  transform: translateY(-1px);
+  z-index: 4;
   height: 1px;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
   pointer-events: none;
 }
 
-/* Highlight Sweep (metallic reflection during flip) */
-.tile-front::before,
-.tile-back::before {
-  content: '';
+.tile-flap::before {
+  content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.08) 45%,
-    rgba(255, 255, 255, 0.15) 50%,
-    rgba(255, 255, 255, 0.08) 55%,
-    transparent 100%
-  );
-  opacity: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.035));
   pointer-events: none;
-  transition: opacity 0.15s;
 }
 
-/* 3D Flip Animation */
-.tile-inner.flipping {
-  animation: tileFlip var(--flip-duration, 300ms) ease-in-out forwards;
+.tile-flap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
-.tile-inner.flipping .tile-front::before,
-.tile-inner.flipping .tile-back::before {
+.tile-flap-top::after,
+.tile-flap-bottom::after {
+  opacity: 0;
+}
+
+.tile-flap-top::after {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.12));
+}
+
+.tile-flap-bottom::after {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.2));
+}
+
+.tile.is-flipping .tile-flap-top {
+  animation: flapTop var(--flip-duration, 130ms) cubic-bezier(0.2, 0.85, 0.24, 1) forwards;
+}
+
+.tile.is-flipping .tile-flap-bottom {
+  animation: flapBottom var(--flip-duration, 130ms) cubic-bezier(0.18, 0.72, 0.2, 1) forwards;
+}
+
+.tile.is-flipping .tile-flap-top::after,
+.tile.is-flipping .tile-flap-bottom::after {
   opacity: 1;
 }
 
-@keyframes tileFlip {
+.tile.is-flipping .tile-flap-top span {
+  animation: glyphTop var(--flip-duration, 130ms) cubic-bezier(0.2, 0.85, 0.24, 1) forwards;
+}
+
+.tile.is-flipping .tile-flap-bottom span {
+  animation: glyphBottom var(--flip-duration, 130ms) cubic-bezier(0.18, 0.72, 0.2, 1) forwards;
+}
+
+@keyframes flapTop {
   0% {
-    transform: rotateX(0deg);
+    transform: rotateX(0deg) rotateZ(var(--tile-tilt, 0deg)) translateZ(1px) scaleY(1);
+    filter: brightness(1) contrast(1) saturate(1);
   }
-  50% {
-    transform: rotateX(-90deg);
+  28% {
+    transform: rotateX(-54deg) rotateZ(var(--tile-tilt, 0deg)) translateZ(1px) scaleY(0.996);
+    filter: brightness(0.9) contrast(1.04) saturate(1.02);
+  }
+  53% {
+    transform: rotateX(-101deg) rotateZ(var(--tile-tilt, 0deg)) translateZ(1px) scaleY(0.988);
+    filter: brightness(0.64) contrast(1.12) saturate(0.95);
+  }
+  70% {
+    transform: rotateX(-87deg) rotateZ(var(--tile-tilt, 0deg)) translateZ(1px) scaleY(0.993);
+    filter: brightness(0.7) contrast(1.08) saturate(0.97);
   }
   100% {
-    transform: rotateX(-180deg);
+    transform: rotateX(-90deg) rotateZ(var(--tile-tilt, 0deg)) translateZ(1px) scaleY(0.992);
+    filter: brightness(0.68) contrast(1.1) saturate(0.96);
   }
 }
 
+@keyframes flapBottom {
+  0% {
+    transform: rotateX(90deg) rotateZ(var(--tile-tilt, 0deg)) translateZ(1px) scaleY(0.992);
+    filter: brightness(0.58) contrast(1.1) saturate(0.96);
+  }
+  44% {
+    transform: rotateX(90deg) rotateZ(var(--tile-tilt, 0deg)) translateZ(1px) scaleY(0.992);
+    filter: brightness(0.58) contrast(1.1) saturate(0.96);
+  }
+  72% {
+    transform: rotateX(10deg) rotateZ(var(--tile-tilt, 0deg)) translateZ(1px) scaleY(1.006);
+    filter: brightness(1.08) contrast(1.05) saturate(1.02);
+  }
+  87% {
+    transform: rotateX(-4deg) rotateZ(var(--tile-tilt, 0deg)) translateZ(1px) scaleY(1.001);
+    filter: brightness(0.93) contrast(1.02) saturate(1.01);
+  }
+  100% {
+    transform: rotateX(0deg) rotateZ(var(--tile-tilt, 0deg)) translateZ(1px) scaleY(1);
+    filter: brightness(1) contrast(1) saturate(1);
+  }
+}
+
+@keyframes glyphTop {
+  0% { transform: translateY(0) scaleY(1); }
+  55% { transform: translateY(-1px) scaleY(0.996); }
+  100% { transform: translateY(-1px) scaleY(0.995); }
+}
+
+@keyframes glyphBottom {
+  0% { transform: translateY(0) scaleY(0.994); }
+  44% { transform: translateY(0) scaleY(0.994); }
+  78% { transform: translateY(0.4px) scaleY(1.004); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+
 /* GPU compositing hint during animation only */
-.tile-inner.flipping,
-.tile.scrambling .tile-inner {
-  will-change: transform;
+.tile.is-flipping .tile-flap {
+  will-change: transform, opacity, filter;
+}
+
+/* Shadow and reflection choreography */
+.tile.is-flipping .tile-flap-top::after {
+  animation: topDarken var(--flip-duration, 130ms) linear forwards;
+}
+
+.tile.is-flipping .tile-flap-bottom::after {
+  animation: bottomReveal var(--flip-duration, 130ms) linear forwards;
+}
+
+.tile.is-flipping .tile-flap-top::before {
+  animation: sheenTop var(--flip-duration, 130ms) linear forwards;
+}
+
+.tile.is-flipping .tile-flap-bottom::before {
+  animation: sheenBottom var(--flip-duration, 130ms) linear forwards;
+}
+
+@keyframes topDarken {
+  0% {
+    opacity: 0.08;
+  }
+  56% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0.64;
+  }
+}
+
+@keyframes bottomReveal {
+  0% {
+    opacity: 0;
+  }
+  46% {
+    opacity: 0;
+  }
+  76% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0.36;
+  }
+}
+
+@keyframes sheenTop {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  58% {
+    opacity: 0.45;
+    transform: translateY(1px);
+  }
+  100% {
+    opacity: 0.35;
+    transform: translateY(0.5px);
+  }
+}
+
+@keyframes sheenBottom {
+  0% {
+    opacity: 0.34;
+    transform: translateY(-1px);
+  }
+  46% {
+    opacity: 0.3;
+    transform: translateY(-1px);
+  }
+  78% {
+    opacity: 0.9;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0.62;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile.is-flipping .tile-flap-top,
+  .tile.is-flipping .tile-flap-bottom {
+    animation-duration: calc(var(--flip-duration, 130ms) * 0.75);
+  }
 }
