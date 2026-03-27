@@ -21,6 +21,9 @@ export class Tile {
     this.el = document.createElement('div');
     this.el.className = 'tile';
 
+    const tilt = (((row * 7 + col * 13) % 7) - 3) * 0.12;
+    this.el.style.setProperty('--tile-tilt', `${tilt.toFixed(2)}deg`);
+
     this.staticTopEl = this._createHalf('tile-half tile-half-top tile-static tile-static-top');
     this.staticBottomEl = this._createHalf('tile-half tile-half-bottom tile-static tile-static-bottom');
     this.topFlapEl = this._createHalf('tile-half tile-half-top tile-flap tile-flap-top');

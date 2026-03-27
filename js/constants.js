@@ -1,9 +1,9 @@
 export const GRID_COLS = 22;
 export const GRID_ROWS = 5;
 
-export const FLIP_STEP_DURATION = 130;
-export const FLIP_STEP_FAST_DURATION = 95;
-export const FLIP_SETTLE_DURATION = 45;
+export const FLIP_STEP_DURATION = 158;
+export const FLIP_STEP_FAST_DURATION = 126;
+export const FLIP_SETTLE_DURATION = 62;
 export const STAGGER_DELAY = 25;
 export const MESSAGE_INTERVAL = 4000;
 export const MIN_VISIBLE_FLIPS = 3;
